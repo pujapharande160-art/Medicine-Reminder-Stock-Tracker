@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Reminder & Stock Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>💊 Medicine Reminder & Stock Tracker</h1>
+                <p>Track your medications and manage inventory</p>
+            </div>
+        </header>
+
+        <!-- Dashboard Stats -->
+        <div class="stats-dashboard">
+            <div class="stat-card">
+                <div class="stat-value" id="totalMedicines">0</div>
+                <div class="stat-label">Total Medicines</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value" id="lowStock">0</div>
+                <div class="stat-label">Low Stock</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-value" id="expiredCount">0</div>
+                <div class="stat-label">Expired</div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-value" id="expiringCount">0</div>
+                <div class="stat-label">Expiring Soon</div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs-navigation">
+            <button class="tab-btn active" data-tab="medicines-tab">📋 My Medicines</button>
+            <button class="tab-btn" data-tab="add-tab">➕ Add Medicine</button>
+            <button class="tab-btn" data-tab="schedule-tab">⏰ Schedule</button>
+        </div>
+
+        <!-- Medicines Tab -->
+        <div id="medicines-tab" class="tab-content active">
+            <div class="medicines-grid" id="medicinesContainer">
+                <p class="empty-state">No medicines added yet. Click "Add Medicine" to get started!</p>
+            </div>
+        </div>
+
+        <!-- Add Medicine Tab -->
+        <div id="add-tab" class="tab-content">
+            <div class="form-container">
+                <h2>Add New Medicine</h2>
+                <form id="addMedicineForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="medicineName">Medicine Name *</label>
+                            <input type="text" id="medicineName" required placeholder="e.g., Aspirin">
+                        </div>
+                        <div class="form-group">
+                            <label for="dosage">Dosage *</label>
+                            <input type="text" id="dosage" required placeholder="e.g., 500mg">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="frequency">Frequency *</label>
+                            <select id="frequency" required>
+                                <option value="">Select Frequency</option>
+                                <option value="Once daily">Once daily</option>
+                                <option value="Twice daily">Twice daily</option>
+                                <option value="Thrice daily">Thrice daily</option>
+                                <option value="As needed">As needed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reminderTimes">Reminder Times (comma-separated)</label>
+                            <input type="text" id="reminderTimes" placeholder="e.g., 08:00, 14:00, 20:00">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stock">Stock Quantity *</label>
+                            <input type="number" id="stock" required min="0" placeholder="e.g., 30">
+                        </div>
+                        <div class="form-group">
+                            <label for="unit">Unit</label>
+                            <select id="unit">
+                                <option value="tablets">Tablets</option>
+                                <option value="capsules">Capsules</option>
+                                <option value="ml">ml</option>
+                                <option value="grams">Grams</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expiryDate">Expiry Date</label>
+                            <input type="date" id="expiryDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="medicineNotes">Notes</label>
+                            <input type="text" id="medicineNotes" placeholder="e.g., Take with food">
+                        </div>
+                    </div>
+
+                    <div class="form-group checkbox">
+                        <input type="checkbox" id="reminderEnabled" checked>
+                        <label for="reminderEnabled">Enable Reminders</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Medicine</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Schedule Tab -->
+        <div id="schedule-tab" class="tab-content">
+            <div class="schedule-container">
+                <h2>Today's Schedule</h2>
+                <div id="scheduleList" class="schedule-list">
+                    <p class="empty-state">No medicines scheduled for today</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for editing -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit Medicine</h2>
+            <form id="editMedicineForm">
+                <input type="hidden" id="editMedicineId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editName">Medicine Name</label>
+                        <input type="text" id="editName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDosage">Dosage</label>
+                        <input type="text" id="editDosage" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editFrequency">Frequency</label>
+                        <select id="editFrequency" required>
+                            <option value="Once daily">Once daily</option>
+                            <option value="Twice daily">Twice daily</option>
+                            <option value="Thrice daily">Thrice daily</option>
+                            <option value="As needed">As needed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editStock">Stock</label>
+                        <input type="number" id="editStock" required min="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editUnit">Unit</label>
+                        <select id="editUnit">
+                            <option value="tablets">Tablets</option>
+                            <option value="capsules">Capsules</option>
+                            <option value="ml">ml</option>
+                            <option value="grams">Grams</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editExpiry">Expiry Date</label>
+                        <input type="date" id="editExpiry">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editNotes">Notes</label>
+                    <input type="text" id="editNotes">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Update Medicine</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Refill Modal -->
+    <div id="refillModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Refill Medicine</h2>
+            <form id="refillForm">
+                <input type="hidden" id="refillMedicineId">
+                <div class="form-group">
+                    <label for="refillQuantity">Quantity to Add</label>
+                    <input type="number" id="refillQuantity" required min="1" placeholder="Enter quantity">
+                </div>
+                <button type="submit" class="btn btn-primary">Refill</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
